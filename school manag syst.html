@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>School Management System - Pro</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f6f8; margin:0; }
+    header { background:#2c3e50; color:white; padding:20px; text-align:center; }
+    nav { background:#34495e; padding:10px; text-align:center; }
+    nav button { margin:5px; padding:10px 15px; border:none; cursor:pointer; color:#2c3e50; }
+    .container { padding:20px; }
+    .box { background:white; padding:20px; margin-bottom:20px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,.08);}    
+    input, select { padding:8px; margin:6px 0; width:100%; }
+    button { padding:10px 14px; cursor:pointer; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    th, td { border:1px solid #ccc; padding:8px; text-align:left; }
+    .grid { display:grid; grid-template-columns: repeat(2, 1fr); gap:10px; }
+    .small { font-size:12px; color:#555; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>School Management System</h1>
+  <p>Smart, Simple and Secure School Record Management</p>
+</header>
+<nav>
+  <button onclick="show('student')">Student</button>
+  <button onclick="show('teacher')">Teacher</button>
+  <button onclick="show('s_att')">Student Attendance</button>
+  <button onclick="show('t_att')">Teacher Attendance</button>
+  <button onclick="show('about')">About</button>
+</nav>
+<div class="container">
+
+<!-- STUDENT MODULE -->
+<div id="student" class="box">
+  <h2>Student Module</h2>
+  <h3>Add Student (Full Details)</h3>
+  <div class="grid">
+    <input id="s_name" placeholder="Student Name" />
+    <input id="s_father" placeholder="Father Name" />
+    <input id="s_roll" placeholder="Roll Number" />
+    <input id="s_class" placeholder="Class" />
+    <input id="s_school" placeholder="School Name" />
+    <input id="s_dob" type="date" />
+    <input id="s_session" placeholder="Session (e.g. 2025-26)" />
+    <select id="s_gender"><option value="">Gender</option><option>Male</option><option>Female</option><option>Other</option></select>
+  </div>
+  <button onclick="addStudent()">Save Student</button>
+  <h3>Student List</h3>
+  <table><thead><tr><th>Name</th><th>Roll</th><th>Class</th><th>School</th><th>Session</th></tr></thead><tbody id="studentTable"></tbody></table>
+</div>
+
+<!-- TEACHER MODULE -->
+<div id="teacher" class="box" style="display:none;">
+  <h2>Teacher Module</h2>
+  <h3>Add Teacher (Full Details)</h3>
+  <div class="grid">
+    <input id="t_name" placeholder="Teacher Name" />
+    <input id="t_id" placeholder="Teacher ID" />
+    <input id="t_subject" placeholder="Subject" />
+    <input id="t_phone" placeholder="Phone" />
+    <input id="t_email" placeholder="Email" />
+    <input id="t_qual" placeholder="Qualification" />
+    <input id="t_join" type="date" />
+    <select id="t_gender"><option value="">Gender</option><option>Male</option><option>Female</option><option>Other</option></select>
+  </div>
+  <button onclick="addTeacher()">Save Teacher</button>
+  <h3>Teacher List</h3>
+  <table><thead><tr><th>Name</th><th>ID</th><th>Subject</th><th>Phone</th></tr></thead><tbody id="teacherTable"></tbody></table>
+</div>
+
+<!-- STUDENT ATTENDANCE -->
+<div id="s_att" class="box" style="display:none;">
+  <h2>Student Attendance</h2>
+  <div class="grid">
+    <input id="sa_roll" placeholder="Student Roll" />
+    <input id="sa_date" type="date" />
+    <select id="sa_status"><option>Present</option><option>Absent</option></select>
+  </div>
+  <button onclick="markStudentAtt()">Mark Attendance</button>
+  <h3>Attendance Records</h3>
+  <table><thead><tr><th>Roll</th><th>Date</th><th>Status</th></tr></thead><tbody id="sAttTable"></tbody></table>
+</div>
+
+<!-- TEACHER ATTENDANCE -->
+<div id="t_att" class="box" style="display:none;">
+  <h2>Teacher Attendance</h2>
+  <div class="grid">
+    <input id="ta_id" placeholder="Teacher ID" />
+    <input id="ta_date" type="date" />
+    <select id="ta_status"><option>Present</option><option>Absent</option></select>
+  </div>
+  <button onclick="markTeacherAtt()">Mark Attendance</button>
+  <h3>Attendance Records</h3>
+  <table><thead><tr><th>Teacher ID</th><th>Date</th><th>Status</th></tr></thead><tbody id="tAttTable"></tbody></table>
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="box" style="display:none;">
+  <h2>About Project</h2>
+  <p>This professional School Management System website stores full details of students and teachers and also manages attendance.</p>
+  <p>Technology used: HTML, CSS, JavaScript, LocalStorage.</p>
+  <p>Modules: Student, Teacher, Student Attendance, Teacher Attendance.</p>
+</div>
+</div>
+
+<script>
+const students = JSON.parse(localStorage.getItem('students_pro')||'[]');
+const teachers = JSON.parse(localStorage.getItem('teachers_pro')||'[]');
+const sAtt = JSON.parse(localStorage.getItem('s_att')||'[]');
+const tAtt = JSON.parse(localStorage.getItem('t_att')||'[]');
+
+function show(id){['student','teacher','s_att','t_att','about'].forEach(x=>document.getElementById(x).style.display='none'); document.getElementById(id).style.display='block';}
+
+function addStudent(){
+  const s={name:s_name.value,father:s_father.value,roll:s_roll.value,cls:s_class.value,school:s_school.value,dob:s_dob.value,session:s_session.value,gender:s_gender.value};
+  if(!s.name||!s.roll) return alert('Name and Roll required');
+  students.push(s); localStorage.setItem('students_pro',JSON.stringify(students)); renderStudents();
+  ['s_name','s_father','s_roll','s_class','s_school','s_dob','s_session'].forEach(id=>document.getElementById(id).value=''); s_gender.value='';
+}
+function renderStudents(){ const tb=document.getElementById('studentTable'); tb.innerHTML=''; students.forEach(s=>tb.innerHTML+=`<tr><td>${s.name}</td><td>${s.roll}</td><td>${s.cls}</td><td>${s.school}</td><td>${s.session}</td></tr>`); }
+
+function addTeacher(){
+  const t={name:t_name.value,id:t_id.value,subject:t_subject.value,phone:t_phone.value,email:t_email.value,qual:t_qual.value,join:t_join.value,gender:t_gender.value};
+  if(!t.name||!t.id) return alert('Name and ID required');
+  teachers.push(t); localStorage.setItem('teachers_pro',JSON.stringify(teachers)); renderTeachers();
+  ['t_name','t_id','t_subject','t_phone','t_email','t_qual','t_join'].forEach(id=>document.getElementById(id).value=''); t_gender.value='';
+}
+function renderTeachers(){ const tb=document.getElementById('teacherTable'); tb.innerHTML=''; teachers.forEach(t=>tb.innerHTML+=`<tr><td>${t.name}</td><td>${t.id}</td><td>${t.subject}</td><td>${t.phone}</td></tr>`); }
+
+function markStudentAtt(){ const r=sa_roll.value,d=sa_date.value,st=sa_status.value; if(!r||!d) return alert('Roll & Date required'); sAtt.push({r,d,st}); localStorage.setItem('s_att',JSON.stringify(sAtt)); renderSAtt(); }
+function renderSAtt(){ const tb=document.getElementById('sAttTable'); tb.innerHTML=''; sAtt.forEach(a=>tb.innerHTML+=`<tr><td>${a.r}</td><td>${a.d}</td><td>${a.st}</td></tr>`); }
+
+function markTeacherAtt(){ const i=ta_id.value,d=ta_date.value,st=ta_status.value; if(!i||!d) return alert('ID & Date required'); tAtt.push({i,d,st}); localStorage.setItem('t_att',JSON.stringify(tAtt)); renderTAtt(); }
+function renderTAtt(){ const tb=document.getElementById('tAttTable'); tb.innerHTML=''; tAtt.forEach(a=>tb.innerHTML+=`<tr><td>${a.i}</td><td>${a.d}</td><td>${a.st}</td></tr>`); }
+
+renderStudents(); renderTeachers(); renderSAtt(); renderTAtt();
+</script>
+</body>
+</html>
